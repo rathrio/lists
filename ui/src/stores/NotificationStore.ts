@@ -7,26 +7,27 @@ class NotificationStore {
   private rootStore: RootStore;
   private currentTimeouts: any[] = [];
 
-  @observable
   notification = EMPTY_NOTIFICATION;
 
   constructor(rootStore: RootStore) {
-    makeObservable(this);
+    makeObservable(this, {
+      notification: observable,
+      hasNotification: computed,
+      clearNotification: action,
+      showNotification: action,
+    });
     this.rootStore = rootStore;
   }
 
-  @computed
   get hasNotification() {
     return !!this.notification.message;
   }
 
-  @action
   clearNotification = () => {
     this.clearTimeouts();
     this.notification = EMPTY_NOTIFICATION;
   };
 
-  @action
   showNotification = (
     message: string,
     notificationClass = 'is-success',

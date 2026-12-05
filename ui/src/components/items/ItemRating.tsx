@@ -17,16 +17,19 @@ interface State {
 }
 
 // TODO switch to functional component with state hooks instead of mobx observables.
-@observer
 class ItemRating extends React.Component<Props, State> {
-  @observable
   rating?: number;
 
   private readonly = false;
 
   constructor(props: Props) {
     super(props);
-    makeObservable(this);
+    makeObservable(this, {
+      rating: observable,
+      onStarEnter: action,
+      onStarLeave: action,
+      onStarClick: action,
+    });
 
     if (props.readonly) {
       this.readonly = true;
@@ -37,7 +40,6 @@ class ItemRating extends React.Component<Props, State> {
     return this.rating || this.props.item.rating || 0;
   }
 
-  @action
   onStarEnter = (rating: number) => {
     if (this.readonly) {
       return;
@@ -46,7 +48,6 @@ class ItemRating extends React.Component<Props, State> {
     this.rating = rating;
   };
 
-  @action
   onStarLeave = (_rating: number) => {
     if (this.readonly) {
       return;
@@ -55,7 +56,6 @@ class ItemRating extends React.Component<Props, State> {
     this.rating = this.props.item.rating || 0;
   };
 
-  @action
   onStarClick = (rating: number) => {
     if (this.readonly) {
       return;
@@ -93,4 +93,4 @@ class ItemRating extends React.Component<Props, State> {
   }
 }
 
-export default ItemRating;
+export default observer(ItemRating);

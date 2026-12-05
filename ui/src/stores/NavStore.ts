@@ -6,13 +6,16 @@ import slug from '../utils/slug';
 type View = 'items' | 'settings';
 
 class NavStore {
-  @observable
   currentView: View = 'items';
 
   private rootStore: RootStore;
 
   constructor(rootStore: RootStore) {
-    makeObservable(this);
+    makeObservable(this, {
+      currentView: observable,
+      showList: action,
+      showSettings: action,
+    });
     this.rootStore = rootStore;
 
     window.addEventListener('popstate', (_event) => {
@@ -62,7 +65,6 @@ class NavStore {
     }
   };
 
-  @action
   showList = (list: List, pushState = true) => {
     this.currentView = 'items';
     this.rootStore.listStore.activateList(list);
@@ -77,7 +79,6 @@ class NavStore {
     }
   };
 
-  @action
   showSettings = (pushState = true) => {
     this.currentView = 'settings';
     window.document.title = `Lists - Settings`;

@@ -35,32 +35,41 @@ export function statusTagClassName(itemStatus: ItemStatus): string {
   return className;
 }
 
-@observer
 class ItemDetails extends React.Component<Props> {
   /**
    * Is used to determine whether to render a form or show a compact,
    * read-only representation.
    */
-  @observable
   editing = false;
 
-  @observable
   formData: FormData = {};
 
-  @observable
   isDraggingOver = false;
 
-  @observable
   imageFile: File | null = null;
 
-  @observable
   imagePreviewUrl: string | null = null;
 
   fileInputRef = React.createRef<HTMLInputElement>();
 
   constructor(props: Props) {
     super(props);
-    makeObservable(this);
+    makeObservable(this, {
+      editing: observable,
+      formData: observable,
+      isDraggingOver: observable,
+      imageFile: observable,
+      imagePreviewUrl: observable,
+      isClosed: computed,
+      enableEditing: action,
+      disableEditing: action,
+      toggleEditing: action,
+      close: action,
+      handleDragOver: action,
+      handleDragLeave: action,
+      handleDrop: action,
+      handleFileInputChange: action,
+    });
 
     Mousetrap.bind('e', (e) => {
       if (!this.props.store.itemStore.detailsModalVisible) {
@@ -81,7 +90,6 @@ class ItemDetails extends React.Component<Props> {
     });
   }
 
-  @computed
   get isClosed() {
     return (
       !this.props.store.itemStore.activeItem ||
@@ -94,7 +102,6 @@ class ItemDetails extends React.Component<Props> {
     this.disableEditing();
   };
 
-  @action
   enableEditing = (e: React.MouseEvent) => {
     e.preventDefault();
     if (this.props.store.itemStore.activeItem?.deleted) {
@@ -104,7 +111,6 @@ class ItemDetails extends React.Component<Props> {
     this.editing = true;
   };
 
-  @action
   disableEditing = () => {
     this.formData = {};
     this.imageFile = null;
@@ -113,7 +119,6 @@ class ItemDetails extends React.Component<Props> {
     this.editing = false;
   };
 
-  @action
   toggleEditing = () => {
     if (this.props.store.itemStore.activeItem?.deleted) {
       return;
@@ -126,7 +131,6 @@ class ItemDetails extends React.Component<Props> {
     return Object.keys(this.formData).length !== 0 || this.imageFile !== null;
   }
 
-  @action
   close = () => {
     if (this.hasFormDataChanges) {
       if (!window.confirm('You have unsaved changes. Close this anyways?')) {
@@ -144,7 +148,6 @@ class ItemDetails extends React.Component<Props> {
     this.formData[e.target.name] = e.target.value;
   };
 
-  @action
   handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -153,14 +156,12 @@ class ItemDetails extends React.Component<Props> {
     }
   };
 
-  @action
   handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     this.isDraggingOver = false;
   };
 
-  @action
   handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -175,7 +176,6 @@ class ItemDetails extends React.Component<Props> {
     }
   };
 
-  @action
   handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0 && files[0].type.startsWith('image/')) {
@@ -677,4 +677,4 @@ class ItemDetails extends React.Component<Props> {
   }
 }
 
-export default ItemDetails;
+export default observer(ItemDetails);

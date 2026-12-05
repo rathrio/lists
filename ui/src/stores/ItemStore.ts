@@ -53,7 +53,6 @@ class ItemStore {
    */
   readonly items = observable<Item>([]);
 
-  @observable
   isLoading = false;
 
   /**
@@ -64,31 +63,26 @@ class ItemStore {
   /**
    * The raw query in the omnibar.
    */
-  @observable
   query = '';
 
   /**
    * The item to show in the details modal.
    */
-  @observable
   activeItem?: Item;
 
   /**
    * The item focused in the overview.
    */
-  @observable
   focusedItem?: Item;
 
   /**
    * Whether to show the details modal.
    */
-  @observable
   detailsModalVisible = false;
 
   /**
    * Whether to show the spinner in the scraper results area.
    */
-  @observable
   spinnerVisible = false;
 
   /**
@@ -96,19 +90,69 @@ class ItemStore {
    * (not fetched yet, no TMDB id, or Jellyseerr unreachable) — nothing is
    * rendered then.
    */
-  @observable
   availability?: Availability;
 
-  @observable
   availabilityError?: string;
 
-  @observable
   isRequestingDownload = false;
 
   private rootStore: RootStore;
 
   constructor(rootStore: RootStore) {
-    makeObservable(this);
+    makeObservable<ItemStore, 'loadItems' | 'loadArchive' | 'loadJournal'>(
+      this,
+      {
+        isLoading: observable,
+        query: observable,
+        activeItem: observable,
+        focusedItem: observable,
+        detailsModalVisible: observable,
+        spinnerVisible: observable,
+        availability: observable,
+        availabilityError: observable,
+        isRequestingDownload: observable,
+        loadItems: action,
+        loadArchive: action,
+        loadJournal: action,
+        autoComplete: action,
+        addTagFilter: action,
+        scrape: action,
+        importScraperResult: action,
+        archive: action,
+        restore: action,
+        delete: action,
+        toggleStatus: action,
+        updateRating: action,
+        filter: action,
+        showSpinner: action,
+        hideSpinner: action,
+        showDetailsModal: action,
+        hideDetailsModal: action,
+        showItemDetails: action,
+        fetchAvailability: action,
+        requestDownload: action,
+        showRandomItemDetails: action,
+        showFocusedItemDetails: action,
+        focusNextItem: action,
+        focusPreviousItem: action,
+        focusItem: action,
+        unfocusItem: action,
+        resetScraperResults: action,
+        remove: action,
+        update: action,
+        updateWithFile: action,
+        exportItems: action,
+        knownYears: computed,
+        knownTagIdentifiers: computed,
+        knownRecommenderIdentifiers: computed,
+        knownLanguages: computed,
+        knownDoneAts: computed,
+        knownReleasedAts: computed,
+        knownAddedAts: computed,
+        autoCompleteSuggestion: computed,
+        filteredItems: computed,
+      }
+    );
     this.rootStore = rootStore;
     this.setupShortcuts();
 
@@ -210,7 +254,6 @@ class ItemStore {
     });
   };
 
-  @action
   private loadItems = (list: List) => {
     this.isLoading = true;
 
@@ -223,7 +266,6 @@ class ItemStore {
       .finally(action(() => (this.isLoading = false)));
   };
 
-  @action
   private loadArchive = () => {
     API.get(`/items/archived`).then(
       action((response) => {
@@ -232,7 +274,6 @@ class ItemStore {
     );
   };
 
-  @action
   private loadJournal = () => {
     this.isLoading = true;
 
@@ -245,7 +286,6 @@ class ItemStore {
       .finally(action(() => (this.isLoading = false)));
   };
 
-  @action
   autoComplete = () => {
     if (!this.canAutoComplete) {
       return;
@@ -254,7 +294,6 @@ class ItemStore {
     this.query = this.autoCompleteSuggestion;
   };
 
-  @action
   addTagFilter = (tag: Tag, { append = false }) => {
     if (!append) {
       this.query = this.query.replace(FILTER_RGX, '').trim();
@@ -264,7 +303,6 @@ class ItemStore {
     this.query = `${this.query} ${tag.type}=${value}`.trim();
   };
 
-  @action
   scrape = () => {
     const activeList = this.rootStore.listStore.activeList!;
     this.showSpinner();
@@ -285,7 +323,6 @@ class ItemStore {
     );
   };
 
-  @action
   importScraperResult = (result: ScraperResult): Promise<void> => {
     const activeList = this.rootStore.listStore.activeList!;
     return API.post(`/lists/${activeList.id}/scraper_results/import`, {
@@ -309,7 +346,6 @@ class ItemStore {
   /**
    * @return true when the user confirms archival
    */
-  @action
   archive = (item: Item): boolean => {
     if (!window.confirm('Are you sure?')) {
       return false;
@@ -331,7 +367,6 @@ class ItemStore {
     return true;
   };
 
-  @action
   restore = (item: Item) => {
     API.put(`/items/${item.id}/restore`).then(
       action((response) => {
@@ -347,7 +382,6 @@ class ItemStore {
     );
   };
 
-  @action
   delete = (item: Item) => {
     if (
       !window.confirm(
@@ -372,7 +406,6 @@ class ItemStore {
     );
   };
 
-  @action
   toggleStatus = (item: Item) => {
     API.put(`/items/${item.id}/toggle_status`).then(
       action((response) => {
@@ -384,28 +417,22 @@ class ItemStore {
     );
   };
 
-  @action
   updateRating = (item: Item, rating: number) => {
     this.update(item, { rating });
   };
 
-  @action
   filter = (query: string) => {
     this.resetScraperResults();
     this.unfocusItem();
     this.query = query.toString();
   };
 
-  @action
   showSpinner = () => (this.spinnerVisible = true);
 
-  @action
   hideSpinner = () => (this.spinnerVisible = false);
 
-  @action
   showDetailsModal = () => (this.detailsModalVisible = true);
 
-  @action
   hideDetailsModal = () => {
     this.activeItem = undefined;
     this.availability = undefined;
@@ -413,7 +440,6 @@ class ItemStore {
     this.detailsModalVisible = false;
   };
 
-  @action
   showItemDetails = (item: Item) => {
     this.activeItem = item;
     this.fetchDetails();
@@ -461,7 +487,6 @@ class ItemStore {
    * there's nothing to show (no TMDB id, or Jellyseerr unreachable) —
    * deliberately not an error state.
    */
-  @action
   fetchAvailability = () => {
     if (!this.activeItem) {
       return;
@@ -486,7 +511,6 @@ class ItemStore {
       });
   };
 
-  @action
   requestDownload = () => {
     if (!this.activeItem) {
       return;
@@ -519,7 +543,6 @@ class ItemStore {
       );
   };
 
-  @action
   showRandomItemDetails = () => {
     if (!this.filteredItems.length) {
       return;
@@ -529,7 +552,6 @@ class ItemStore {
     this.showItemDetails(item);
   };
 
-  @action
   showFocusedItemDetails = () => {
     if (!this.focusedItem) {
       return;
@@ -538,7 +560,6 @@ class ItemStore {
     this.showItemDetails(this.focusedItem);
   };
 
-  @action
   focusNextItem = () => {
     if (this.filteredItems.length === 0) {
       return;
@@ -561,7 +582,6 @@ class ItemStore {
     this.focusItem(this.filteredItems[focusedIndex + 1]);
   };
 
-  @action
   focusPreviousItem = () => {
     if (this.filteredItems.length === 0) {
       return;
@@ -584,7 +604,6 @@ class ItemStore {
     this.focusItem(this.filteredItems[focusedIndex - 1]);
   };
 
-  @action
   focusItem = (item: Item) => {
     this.focusedItem = item;
 
@@ -593,20 +612,16 @@ class ItemStore {
     }
   };
 
-  @action
   unfocusItem = () => {
     this.focusedItem = undefined;
   };
 
-  @action
   resetScraperResults = () => this.scraperResults.replace([]);
 
-  @action
   remove = (item: Item) => {
     this.items.remove(item);
   };
 
-  @action
   update = (item: Item, attributes: Partial<Item>) => {
     API.put(`/items/${item.id}`, { item: attributes }).then(
       action((response) => {
@@ -618,7 +633,6 @@ class ItemStore {
     );
   };
 
-  @action
   updateWithFile = (item: Item, attributes: Partial<Item>, file: File) => {
     const formData = new FormData();
     formData.append('item[image]', file);
@@ -645,7 +659,6 @@ class ItemStore {
    *
    * https://letterboxd.com/about/importing-data/
    */
-  @action
   exportItems = (format: 'letterboxd' | 'all' = 'letterboxd') => {
     const newLineRgx = /(\r\n|\n|\r)/gm;
     const quoteRgx = /"/gm;
@@ -698,12 +711,10 @@ class ItemStore {
     return contents;
   };
 
-  @computed
   get knownYears(): number[] {
     return _.uniq(this.items.map((item) => item.year)).sort();
   }
 
-  @computed
   get knownTagIdentifiers(): string[] {
     return _.chain(this.items)
       .flatMap((item) => item.tags.map(toIdentifier))
@@ -712,7 +723,6 @@ class ItemStore {
       .sort();
   }
 
-  @computed
   get knownRecommenderIdentifiers(): string[] {
     return _.chain(this.items)
       .flatMap((item) =>
@@ -723,7 +733,6 @@ class ItemStore {
       .sort();
   }
 
-  @computed
   get knownLanguages(): string[] {
     return _.chain(this.items)
       .map((item) => item.language)
@@ -732,7 +741,6 @@ class ItemStore {
       .value();
   }
 
-  @computed
   get knownDoneAts(): string[] {
     return _.chain(this.items)
       .map((item) => item.first_done_at)
@@ -741,7 +749,6 @@ class ItemStore {
       .value();
   }
 
-  @computed
   get knownReleasedAts(): string[] {
     return _.chain(this.items)
       .map((item) => item.date)
@@ -750,7 +757,6 @@ class ItemStore {
       .value();
   }
 
-  @computed
   get knownAddedAts(): string[] {
     return _.chain(this.items)
       .map((item) => item.created_at.substring(0, 10))
@@ -758,7 +764,6 @@ class ItemStore {
       .value();
   }
 
-  @computed
   get autoCompleteSuggestion(): string {
     if (!this.query.length) {
       return '';
@@ -900,7 +905,6 @@ class ItemStore {
    * Note that not all of them will be rendered.
    * @see filteredItems
    */
-  @computed
   get filteredItems(): Item[] {
     const filtered = filter(this.query, this.items);
     return _.sortBy(filtered, (item) => ItemStore.statusRank[item.status]);

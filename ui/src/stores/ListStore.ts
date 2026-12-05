@@ -25,14 +25,17 @@ class ListStore {
   readonly lists = observable<List>([]);
   private rootStore: RootStore;
 
-  @observable
   activeList?: List;
 
-  @observable
   initialized = false;
 
   constructor(rootStore: RootStore) {
-    makeObservable(this);
+    makeObservable(this, {
+      activeList: observable,
+      initialized: observable,
+      listsBySlug: computed,
+      activateList: action,
+    });
     this.rootStore = rootStore;
 
     this.init();
@@ -60,7 +63,6 @@ class ListStore {
       );
   };
 
-  @computed
   get listsBySlug(): Map<String, List> {
     const map = new Map();
     this.lists.forEach((list) => {
@@ -74,7 +76,6 @@ class ListStore {
     return this.listsBySlug.get(slug);
   };
 
-  @action
   activateList(list: List) {
     this.activeList = list;
   }

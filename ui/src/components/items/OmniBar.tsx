@@ -8,7 +8,6 @@ interface Props {
   store: ItemStore;
 }
 
-@observer
 class OmniBar extends React.Component<Props> {
   readonly inputField = React.createRef<HTMLInputElement>();
 
@@ -139,4 +138,4 @@ class OmniBar extends React.Component<Props> {
   }
 }
 
-export default OmniBar;
+export default observer(OmniBar);

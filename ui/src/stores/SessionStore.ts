@@ -5,20 +5,22 @@ import API from '../utils/api';
 class SessionStore {
   private rootStore: RootStore;
 
-  @observable
   isLoggedIn: boolean = false;
 
   constructor(rootStore: RootStore) {
-    makeObservable(this);
+    makeObservable(this, {
+      isLoggedIn: observable,
+      setLoggedIn: action,
+      login: action,
+      logout: action,
+    });
     this.rootStore = rootStore;
   }
 
-  @action
   setLoggedIn = (loggedIn: boolean) => {
     this.isLoggedIn = loggedIn;
   };
 
-  @action
   login = (email: string, password: string) => {
     API.post('/sign_in', { email: email, password: password }).then(
       (_response) => {
@@ -35,7 +37,6 @@ class SessionStore {
     );
   };
 
-  @action
   logout = () => {
     API.post('/sign_out').then((_response) => this.setLoggedIn(false));
   };
