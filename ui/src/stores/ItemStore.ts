@@ -448,15 +448,17 @@ class ItemStore {
   };
 
   /**
+   * Merges the response into the given item rather than replacing it, so
+   * the instance in this.items (rendered by the grid) stays the same object
+   * as this.activeItem.
+   *
    * @param promise a promise for a response that returns an Item
    */
-  updateActiveItemFromPromise(promise: Promise<AxiosResponse<any, any>>) {
+  updateItemFromPromise(item: Item, promise: Promise<AxiosResponse<any, any>>) {
     return promise.then(
       action((response) => {
-        if (this.activeItem) {
-          this.activeItem = response.data as Item;
-          this.activeItem.seasons = parseSeasons(this.activeItem.metadata);
-        }
+        Object.assign(item, response.data);
+        item.seasons = parseSeasons(item.metadata);
       }),
       (error) => {
         console.error(error);
@@ -465,20 +467,23 @@ class ItemStore {
   }
 
   fetchDetails = () => {
-    if (!this.activeItem) {
+    const item = this.activeItem;
+    if (!item) {
       return;
     }
 
-    this.updateActiveItemFromPromise(API.get(`/items/${this.activeItem.id}`));
+    this.updateItemFromPromise(item, API.get(`/items/${item.id}`));
   };
 
   refreshMetadata = () => {
-    if (!this.activeItem) {
+    const item = this.activeItem;
+    if (!item) {
       return;
     }
 
-    this.updateActiveItemFromPromise(
-      API.post(`/items/${this.activeItem.id}/refresh_metadata`)
+    this.updateItemFromPromise(
+      item,
+      API.post(`/items/${item.id}/refresh_metadata`)
     ).then(() => this.fetchAvailability());
   };
 
