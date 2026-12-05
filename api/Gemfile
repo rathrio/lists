@@ -19,7 +19,7 @@ gem "rails", "~> 8.0"
 # Use postgres as the database for Active Record
 gem "pg"
 # Use Puma as the app server
-gem "puma", "~> 6"
+gem "puma", "~> 8"
 # See https://github.com/rails/execjs#readme for more supported runtimes
 # gem 'therubyracer', platforms: :ruby
 # Turbolinks makes navigating your web application faster. Read more: https://github.com/turbolinks/turbolinks
@@ -75,7 +75,8 @@ group :development, :test do
   gem "observer"
   gem "factory_bot_rails"
   gem "ffaker"
-  gem "minitest", "~> 5.0"
+  gem "minitest", "~> 6.0"
+  gem "minitest-mock"
 end
 
 group :development do
